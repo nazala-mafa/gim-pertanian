@@ -25,7 +25,7 @@ const hit = new THREE.Vector3();
 let hoverTile = null;
 let holding = false, lastKey = '';   // klik-tahan: aksi otomatis tiap tile baru yang dilewati kursor
 
-const panelFor = b => b.id;   // id bangunan = id panel: shop | stall
+const panelFor = b => b.id;   // id bangunan = id panel: shop | stall | workshop
 
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();

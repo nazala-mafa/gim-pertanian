@@ -31,7 +31,15 @@ export const WOOD = { wood: { name: 'Kayu', icon: '🪵', price: 25 } };
 export const CHOP_HITS = 3, REGROW_DAYS = 3;   // pukulan per pohon, hari sampai tumbuh lagi
 export const STONE = { stone: { name: 'Batu', icon: '🪨', price: 40 } };
 export const SMASH_HITS = 4, ROCK_REGROW_DAYS = 4;   // pukulan per batu, hari sampai muncul lagi
-export const ITEMS = { ...CROPS, ...FISH, ...WOOD, ...STONE };   // semua yang bisa dijual
+// Furnitur dibuat di Bengkel dari bahan (kunci cost = id item di state.crops)
+export const FURNITURE = {
+  chair:  { name: 'Kursi',     icon: '🪑', price: 110, cost: { wood: 3 } },
+  chest:  { name: 'Peti',      icon: '🧰', price: 210, cost: { wood: 5 } },
+  shelf:  { name: 'Rak Buku',  icon: '📚', price: 330, cost: { wood: 7, stone: 1 } },
+  closet: { name: 'Lemari',    icon: '🗄️', price: 560, cost: { wood: 10, stone: 2 } },
+};
+export const RECIPES = { ...FURNITURE };
+export const ITEMS = { ...CROPS, ...FISH, ...WOOD, ...STONE, ...FURNITURE };   // semua yang bisa dijual
 export const TOOLS = [
   { id: 'hoe',     name: 'Cangkul', icon: '⛏️' },
   { id: 'water',   name: 'Siram',   icon: '💧' },

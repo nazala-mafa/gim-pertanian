@@ -1,13 +1,14 @@
 // HUD, hotbar, toast, teks melayang, dan panel toko / lapak
 import { camera } from './engine.js';
-import { CROPS, ITEMS, TOOLS, DAY_LEN, SAVE_KEY, xpNeed, questFor, XP } from './config.js';
+import { CROPS, ITEMS, FURNITURE, TOOLS, DAY_LEN, SAVE_KEY, xpNeed, questFor, XP } from './config.js';
 import { state, flags, save } from './state.js';
 import { sfx } from './audio.js';
 import { addXp, addEarned } from './progress.js';
+import { canCraft, craft, costOf } from './crafting.js';
 import { seedCount, addSeed, selectSeed } from './inventory.js';
 
 export const $ = id => document.getElementById(id);
-export const ui = { panel: null };   // 'shop' | 'stall' | 'inventory' | null
+export const ui = { panel: null };   // 'shop' | 'stall' | 'workshop' | 'inventory' | null
 
 export function toast(msg) {
   if (flags.quiet) return;
@@ -85,6 +86,17 @@ export function renderPanel() {
       <div class="sub">${state.quest.earned} / ${q.goal} · hadiah 🪙 ${q.coins} + ${q.xp} EXP · target selesai: ${state.quest.done}</div>
       <div class="kv"><b>Uang</b><span>🪙 ${state.money}</span><b>Hari</b><span>${state.day}</span>
       <b>Berikutnya</b><span>${next ? next.icon + ' Benih ' + next.name + ' di Level ' + next.level : 'Semua benih terbuka'}</span></div>` + closeRow('Tutup (Esc)');
+  } else if (ui.panel === 'workshop') {
+    box.innerHTML = `<h2>🔨 Bengkel</h2><div class="sub">Olah bahan jadi furnitur, lalu jual di Lapak · 🪵 ${state.crops.wood} · 🪨 ${state.crops.stone}</div>` +
+      Object.entries(FURNITURE).map(([k, f]) => {
+        const need = costOf(k).map(([m, q]) => `${ITEMS[m].icon}${q}`).join(' ');
+        return `<div class="row"><span class="ic">${f.icon}</span>
+        <div class="info">${f.name}<small>Bahan ${need} · jual 🪙 ${f.price}</small></div>
+        <span>x${state.crops[k]}</span>
+        <button data-craft="${k}" data-n="1" ${canCraft(k) ? '' : 'disabled'}>Buat</button>
+        <button data-craft="${k}" data-n="5" ${canCraft(k, 5) ? '' : 'disabled'}>x5</button></div>`;
+      }).join('') +
+      `<div style="text-align:right;margin-top:12px"><button class="ghost" id="closeP">Tutup (Esc)</button></div>`;
   } else if (ui.panel === 'inventory') {
     const items = Object.entries(ITEMS).filter(([k]) => state.crops[k] > 0);
     box.innerHTML = `<h2>🎒 Inventori</h2><div class="sub">Klik benih untuk dipilih (alat Tanam · Q ganti cepat)</div>` +
@@ -126,6 +138,9 @@ $('panelBox').addEventListener('click', e => {
     const k = b.dataset.buy, n = +b.dataset.n, c = CROPS[k];
     if (state.money >= c.seed * n) { state.money -= c.seed * n; addSeed(k, n); sfx.coin(); }
   }
+  if (b.dataset.craft && craft(b.dataset.craft, +b.dataset.n)) {
+    sfx.build();
+  }
   if (b.dataset.pick) selectSeed(b.dataset.pick);
   if (b.dataset.sell) sell(b.dataset.sell, b.dataset.n);
   updateHud(); buildHotbar(); renderPanel(); save();
@@ -143,7 +158,7 @@ export function updateHint(building) {
   const hint = $('hint');
   if (building && !ui.panel) {
     hint.style.display = 'block';
-    hint.textContent = '[E] ' + { shop: 'Buka Toko Benih', stall: 'Buka Lapak Jual' }[building.id];
+    hint.textContent = '[E] ' + { shop: 'Buka Toko Benih', stall: 'Buka Lapak Jual', workshop: 'Buka Bengkel' }[building.id];
   } else hint.style.display = 'none';
 }
 

@@ -19,6 +19,7 @@ const sfx = {
   coin: () => { beep(988, .07, 'square', .04); setTimeout(() => beep(1319, .14, 'square', .04), 60); },
   chop: () => beep(200, .09, 'square', .08, -90), fell: () => { beep(140, .25, 'sawtooth', .08, -80); setTimeout(() => beep(90, .2, 'sawtooth', .07), 120); },
   smash: () => beep(300, .06, 'square', .08, 200), crumble: () => { beep(110, .2, 'sawtooth', .09, -50); setTimeout(() => beep(80, .25, 'square', .07), 90); },
+  build: () => { beep(240, .06, 'square', .07, 80); setTimeout(() => beep(320, .06, 'square', .07, 80), 80); setTimeout(() => beep(520, .12, 'triangle', .07), 170); },
   no: () => { if (!flags.quiet) beep(160, .15, 'square', .05); },
 };
 

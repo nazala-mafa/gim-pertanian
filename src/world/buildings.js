@@ -26,6 +26,18 @@ function makeStall() {
   p.position.set(0.8, 1.0, 0); p.scale.y = .8; p.castShadow = true; g.add(p);
   return g;
 }
+function makeWorkshop() {
+  const g = new THREE.Group();
+  box(3.0, 1.5, 2.2, 0xb98a5a, 0, 0.75, 0, g);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.1, 4), mat(0x8a3b2e));
+  roof.position.y = 2.05; roof.rotation.y = Math.PI / 4; roof.scale.z = 0.8; roof.castShadow = true; g.add(roof);
+  box(0.7, 1.1, 0.08, 0x5a3820, 0, 0.55, 1.12, g);
+  box(0.6, 0.45, 0.08, 0x9ee0ff, 1.0, 1.0, 1.12, g);
+  box(1.2, 0.35, 0.06, 0xfff2c4, -0.9, 1.35, 1.15, g);       // papan
+  for (let k = 0; k < 3; k++) box(1.4, 0.14, 0.14, 0xc99a62, -2.0, 0.1 + k * 0.15, 0.8 - k * 0.05, g);   // tumpukan kayu
+  box(0.9, 0.6, 0.6, 0x8a6038, 1.9, 0.3, 0.9, g);              // meja kerja
+  return g;
+}
 function addBuilding(id, group, x, z, r) {
   group.position.set(x, 0, z); scene.add(group);
   buildings.push({ id, x, z, r });
@@ -33,6 +45,7 @@ function addBuilding(id, group, x, z, r) {
 }
 addBuilding('shop',  makeShop(),  -5, -9.5, 1.9);
 addBuilding('stall', makeStall(),  5, -9.5, 1.8);
+addBuilding('workshop', makeWorkshop(), 0, -12.5, 1.7);
 
 export function nearestBuilding(pos, extra = 2.6) {
   let near = null;
