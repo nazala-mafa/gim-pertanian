@@ -21,7 +21,7 @@ src/
     scenery.js    tanah dasar, pagar, pohon, batu, bunga, jalan
     river.js      sungai, riak, jembatan
     farm.js       tile ladang, model tanaman, pertumbuhan
-    buildings.js  toko benih & lapak jual
+    buildings.js  toko benih & lapak jual, kerusakan & perbaikan (kayu + batu)
   player.js     model & gerak pemain, tabrakan
   input.js      keyboard, mouse, klik-tahan, kursor tile
   crafting.js   pengolahan bahan → furnitur (Bengkel) & batang (Peleburan)
@@ -31,6 +31,7 @@ src/
   (kapak)       menebang pohon di actions.js (chopTree), pohon di world/scenery.js
   (palu)        menghancurkan batu: smashRock di actions.js, batu di world/scenery.js
   (beliung)     menambang bijih: mineOre di actions.js, area tambang di world/mine.js
+  animals.js    hewan liar (kelinci, babi hutan, rusa): kabur saat terancam, makan tanaman, rusak bangunan; berburu dengan Tombak (🔱, tombol 9)
   weather.js    langit, cahaya, hujan
   ui.js         HUD, hotbar, toast, panel toko/lapak
   audio.js      efek suara

@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { scene, mat, box } from '../engine.js';
 import { solids } from './scenery.js';
+import { state } from '../state.js';
+import { BUILDING_HP, BUILDING_HIT, repairCost } from '../config.js';
 
 export const buildings = [];
 function makeShop() {
@@ -51,13 +53,50 @@ function makeSmelter() {
 }
 function addBuilding(id, group, x, z, r) {
   group.position.set(x, 0, z); scene.add(group);
-  buildings.push({ id, x, z, r });
+  buildings.push({ id, x, z, r, group });
   solids.push({ x, z, r: r });
 }
 addBuilding('shop',  makeShop(),  -5, -9.5, 1.9);
 addBuilding('stall', makeStall(),  5, -9.5, 1.8);
 addBuilding('workshop', makeWorkshop(), 0, -12.5, 1.7);
 addBuilding('smelter', makeSmelter(), -16, -5.5, 1.6);   // di dekat area tambang
+
+// ── Kerusakan & perbaikan ──
+export const hpOf = id => state.bhp[id] ?? BUILDING_HP;
+export const isBroken = id => hpOf(id) <= 0;
+export const damageFrac = id => 1 - hpOf(id) / BUILDING_HP;
+
+/** Warnai/miringkan bangunan sesuai kerusakannya. */
+export function refreshBuilding(b) {
+  const f = damageFrac(b.id);
+  b.group.traverse(o => {
+    if (!o.isMesh || !o.material.emissive) return;
+    o.userData.em ??= o.material.emissive.getHex();
+    if (o.userData.em) return;   // lampu tungku dll tetap
+    o.material.emissive.setRGB(f * 0.45, 0, 0);
+  });
+  const broken = f >= 1;
+  b.group.rotation.z = broken ? 0.1 : 0;
+  b.group.scale.y = broken ? 0.8 : 1;
+}
+export function refreshBuildings() { buildings.forEach(refreshBuilding); }
+
+export function damageBuilding(b, n = BUILDING_HIT) {
+  state.bhp[b.id] = Math.max(0, hpOf(b.id) - n);
+  refreshBuilding(b);
+}
+/** Perbaiki bangunan: kembalikan false jika bahan kurang / tidak rusak. */
+export function repairBuilding(id) {
+  const f = damageFrac(id);
+  if (f <= 0) return false;
+  const cost = repairCost(f);
+  if (Object.entries(cost).some(([m, q]) => state.crops[m] < q)) return false;
+  for (const [m, q] of Object.entries(cost)) state.crops[m] -= q;
+  state.bhp[id] = BUILDING_HP;
+  refreshBuilding(buildings.find(b => b.id === id));
+  return true;
+}
+refreshBuildings();
 
 export function nearestBuilding(pos, extra = 2.6) {
   let near = null;

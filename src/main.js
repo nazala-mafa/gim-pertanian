@@ -3,9 +3,10 @@ import { renderer, scene, camera, CAM_OFFSET } from './engine.js';
 import { DAY_LEN, REGROW_DAYS, ROCK_REGROW_DAYS, ORE_REGROW_DAYS } from './config.js';
 import { state, flags, save } from './state.js';
 import { player, updatePlayer } from './player.js';
-import { trees, rocks, ores, setTreeFelled, setRockBroken, setOreMined, refreshAll, growCrops, updateWorld, nearestBuilding } from './world/index.js';
+import { trees, rocks, ores, setTreeFelled, setRockBroken, setOreMined, refreshAll, growCrops, updateWorld, nearestBuilding, refreshBuildings } from './world/index.js';
 import { updateWeather } from './weather.js';
 import { updateFishing } from './fishing.js';
+import { updateAnimals, initAnimals, spawnWild } from './animals.js';
 import { keys, updateInput } from './input.js';
 import { $, ui, toast, buildHotbar, updateHud, updateHint, renderPanel, openPanel } from './ui.js';
 import * as THREE from 'three';
@@ -19,6 +20,7 @@ function newDay() {
   for (const k in state.felled) if (state.day - state.felled[k] >= REGROW_DAYS) { delete state.felled[k]; setTreeFelled(trees[k], false); }
   for (const k in state.broken) if (state.day - state.broken[k] >= ROCK_REGROW_DAYS) { delete state.broken[k]; setRockBroken(rocks[k], false); }
   for (const k in state.mined) if (state.day - state.mined[k] >= ORE_REGROW_DAYS) { delete state.mined[k]; setOreMined(ores[k], false); }
+  spawnWild();
   refreshAll(); updateHud(); save();
   toast(state.rain ? '🌧️ Hujan! Semua tanah tersiram otomatis' : 'Hari ' + state.day + ' dimulai');
   if (ui.panel) renderPanel();
@@ -47,6 +49,7 @@ function update(dt) {
   const now = performance.now() / 1000;
   updateWorld(dt, now);
   updateFishing(dt, now);
+  if (!flags.sleeping) updateAnimals(dt);
   updateWeather(dt, player.position);
   updateHint(nearestBuilding(player.position));
   updateInput();
@@ -68,6 +71,7 @@ function loop() {
 for (const k in state.felled) if (trees[k]) setTreeFelled(trees[k], true);
 for (const k in state.broken) if (rocks[k]) setRockBroken(rocks[k], true);
 for (const k in state.mined) if (ores[k]) setOreMined(ores[k], true);
+refreshBuildings(); initAnimals();
 buildHotbar(); updateHud();
 camera.position.copy(player.position).add(CAM_OFFSET);
 if (state.day === 1 && state.money === 50) toast('Selamat datang! Pilih 1 (Cangkul), klik tanah di ladang');

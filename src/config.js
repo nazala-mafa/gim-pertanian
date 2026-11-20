@@ -8,7 +8,7 @@ export const questFor = L => {                                    // target akti
   const goal = Math.round((100 + 120 * (L - 1) * (1 + L * 0.15)) / 10) * 10;
   return { goal, coins: Math.round(goal * 0.2), xp: 30 + 20 * L };
 };
-export const XP = { till: 1, water: 1, plant: 2, chop: 8, smash: 8, mine: { coal: 10, copper: 20, iron: 35, gold: 70, gem: 150 }, fish: 8, koi: 40, harvest: { wheat: 5, carrot: 10, tomato: 15, pumpkin: 25, corn: 35, strawberry: 45, eggplant: 60, watermelon: 90 }, sellPer: 0.1 };
+export const XP = { till: 1, water: 1, plant: 2, chop: 8, smash: 8, mine: { coal: 10, copper: 20, iron: 35, gold: 70, gem: 150 }, fish: 8, koi: 40, repair: 15, harvest: { wheat: 5, carrot: 10, tomato: 15, pumpkin: 25, corn: 35, strawberry: 45, eggplant: 60, watermelon: 90 }, sellPer: 0.1 };
 export const SAVE_KEY = 'kebun-kecil-save-v1';
 
 export const CROPS = {
@@ -54,8 +54,25 @@ export const SMELTED = {
   barGold:   { name: 'Emas Batangan',  icon: '🟨', price: 1500, xp: 50, cost: { gold: 2, coal: 2 } },
   gemCut:    { name: 'Permata Poles',  icon: '🔷', price: 2700, xp: 100, cost: { gem: 1, coal: 2 } },
 };
+// Hewan liar: takut pada pemain (terancam → kabur), bisa memakan tanaman & merusak bangunan. Diburu dengan Tombak.
+export const MEAT = {
+  rabbitMeat: { name: 'Daging Kelinci', icon: '🥩', price: 70 },
+  pork:       { name: 'Daging Babi Hutan', icon: '🍖', price: 160 },
+  venison:    { name: 'Daging Rusa', icon: '🥓', price: 260 },
+};
+export const ANIMALS = {
+  rabbit: { name: 'Kelinci', icon: '🐇', hp: 1, speed: 2.6, flee: 4.2, fleeRange: 6, max: 3, drop: 'rabbitMeat', xp: 12, eatsCrops: true,  hitsBuildings: false, color: 0xd8d2c4 },
+  boar:   { name: 'Babi Hutan', icon: '🐗', hp: 3, speed: 2.0, flee: 3.6, fleeRange: 4.5, max: 2, drop: 'pork',  xp: 30, eatsCrops: true,  hitsBuildings: true,  color: 0x6b4a36 },
+  deer:   { name: 'Rusa', icon: '🦌', hp: 2, speed: 2.2, flee: 5.2, fleeRange: 8, max: 2, drop: 'venison', xp: 40, eatsCrops: false, hitsBuildings: false, color: 0xb98a58 },
+};
+export const HUNT_REACH = 4.2;   // jarak lemparan Tombak
+// Bangunan bisa rusak oleh hewan; diperbaiki dengan kayu + batu
+export const BUILDING_HP = 100, BUILDING_HIT = 12;
+export const BUILDING_NAMES = { shop: 'Toko Benih', stall: 'Lapak Jual', workshop: 'Bengkel', smelter: 'Peleburan' };
+/** Bahan perbaikan sesuai tingkat kerusakan (frac 0..1) */
+export const repairCost = frac => ({ wood: Math.max(1, Math.ceil(frac * 5)), stone: Math.max(1, Math.ceil(frac * 3)) });
 export const RECIPES = { ...FURNITURE, ...SMELTED };
-export const ITEMS = { ...CROPS, ...FISH, ...WOOD, ...STONE, ...ORES, ...FURNITURE, ...SMELTED };   // semua yang bisa dijual
+export const ITEMS = { ...CROPS, ...FISH, ...WOOD, ...STONE, ...MEAT, ...ORES, ...FURNITURE, ...SMELTED };   // semua yang bisa dijual
 export const TOOLS = [
   { id: 'hoe',     name: 'Cangkul', icon: '⛏️' },
   { id: 'water',   name: 'Siram',   icon: '💧' },
@@ -65,4 +82,5 @@ export const TOOLS = [
   { id: 'axe',     name: 'Kapak',   icon: '🪓' },
   { id: 'hammer',  name: 'Palu',    icon: '🔨' },
   { id: 'pick',    name: 'Beliung', icon: '⚒️' },   // menambang bijih di area tambang
+  { id: 'spear',   name: 'Tombak',  icon: '🔱' },   // berburu hewan liar
 ];

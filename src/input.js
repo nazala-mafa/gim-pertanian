@@ -10,6 +10,7 @@ import { sfx } from './audio.js';
 import { toast, buildHotbar, openPanel, closePanel, ui } from './ui.js';
 import { useTool, chopTree, smashRock, mineOre } from './actions.js';
 import { fishClick } from './fishing.js';
+import { animals, animalAt, huntAnimal } from './animals.js';
 import { flags } from './state.js';
 
 export const keys = {};
@@ -68,6 +69,11 @@ renderer.domElement.addEventListener('pointerdown', e => {
     if (best >= 0) smashRock(best); else toast('Klik batu untuk menghancurkan');
     return;
   }
+  if (TOOLS[state.tool].id === 'spear') {
+    const k = animalAt(hit, 1.8);
+    if (k >= 0) huntAnimal(k); else toast(animals.length ? 'Klik hewan untuk diburu' : 'Tidak ada hewan di sekitar');
+    return;
+  }
   if (TOOLS[state.tool].id === 'pick') {
     let best = -1, bd = 1.4;
     ores.forEach((o, k) => { const d = o.group.visible ? Math.hypot(hit.x - o.x, hit.z - o.z) : 9; if (d < bd) { bd = d; best = k; } });
@@ -90,7 +96,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
 export function updateInput() {
   ray.setFromCamera(mouse, camera);
   hoverTile = null; cursor.visible = false;
-  if (ui.panel || ['rod', 'axe', 'hammer', 'pick'].includes(TOOLS[state.tool].id) || !ray.ray.intersectPlane(plane, hit)) return;
+  if (ui.panel || ['rod', 'axe', 'hammer', 'pick', 'spear'].includes(TOOLS[state.tool].id) || !ray.ray.intersectPlane(plane, hit)) return;
   const i = Math.round(hit.x + (W - 1) / 2), j = Math.round(hit.z + (H - 1) / 2);
   if (i < 0 || i >= W || j < 0 || j >= H) return;
   hoverTile = { i, j };

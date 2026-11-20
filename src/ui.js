@@ -1,6 +1,7 @@
 // HUD, hotbar, toast, teks melayang, dan panel toko / lapak
 import { camera } from './engine.js';
-import { CROPS, ITEMS, FURNITURE, SMELTED, TOOLS, DAY_LEN, SAVE_KEY, xpNeed, questFor, XP } from './config.js';
+import { CROPS, ITEMS, FURNITURE, SMELTED, TOOLS, DAY_LEN, SAVE_KEY, xpNeed, questFor, XP, BUILDING_NAMES, BUILDING_HP, repairCost } from './config.js';
+import { hpOf, isBroken, damageFrac, repairBuilding } from './world/index.js';
 import { state, flags, save } from './state.js';
 import { sfx } from './audio.js';
 import { addXp, addEarned } from './progress.js';
@@ -55,9 +56,27 @@ export function closePanel() { ui.panel = null; $('panel').style.display = 'none
 $('panel').addEventListener('click', e => { if (e.target === $('panel')) closePanel(); });
 const trend = m => m > 1.05 ? '📈' : m < 0.95 ? '📉' : '➖';
 const closeRow = label => `<div style="text-align:right;margin-top:12px"><button class="ghost" id="closeP">${label}</button></div>`;
+/** Baris perbaikan bangunan (kayu + batu); kosong jika tidak rusak. */
+function repairRow(id) {
+  const f = damageFrac(id);
+  if (f <= 0) return '';
+  const cost = repairCost(f), ok = Object.entries(cost).every(([m, q]) => state.crops[m] >= q);
+  const need = Object.entries(cost).map(([m, q]) => `${ITEMS[m].icon}${q} (punya ${state.crops[m]})`).join(' + ');
+  return `<div class="row"><span class="ic">${isBroken(id) ? '🏚️' : '🔧'}</span>
+    <div class="info">${isBroken(id) ? 'Bangunan rusak parah' : 'Bangunan rusak'} · ${Math.round(hpOf(id) / BUILDING_HP * 100)}%<small>Perbaiki butuh ${need}</small></div>
+    <button data-repair="${id}" ${ok ? '' : 'disabled'}>Perbaiki</button></div>`;
+}
 export function renderPanel() {
   if (!ui.panel) return;
   const box = $('panelBox');
+  if (BUILDING_NAMES[ui.panel] && isBroken(ui.panel)) {
+    box.innerHTML = `<h2>🏚️ ${BUILDING_NAMES[ui.panel]} Rusak</h2><div class="sub">Dirusak hewan liar. Perbaiki dulu dengan 🪵 kayu dan 🪨 batu (tebang pohon / hancurkan batu).</div>` + repairRow(ui.panel) + closeRow('Tutup (Esc)');
+    return;
+  }
+  renderBody(box);
+  if (BUILDING_NAMES[ui.panel]) box.querySelector('.sub')?.insertAdjacentHTML('afterend', repairRow(ui.panel));
+}
+function renderBody(box) {
   if (ui.panel === 'shop') {
     box.innerHTML = `<h2>🏪 Toko Benih</h2><div class="sub">Uangmu: 🪙 ${state.money}</div>` +
       Object.entries(CROPS).map(([k, c]) => { const lk = state.level < c.level; return `<div class="row ${lk ? 'lock' : ''}"><span class="ic">${c.icon}</span>
@@ -153,6 +172,7 @@ $('panelBox').addEventListener('click', e => {
   if (b.dataset.craft && craft(b.dataset.craft, +b.dataset.n)) {
     sfx.build(); const r = SMELTED[b.dataset.craft]; if (r) addXp(r.xp * +b.dataset.n);
   }
+  if (b.dataset.repair && repairBuilding(b.dataset.repair)) { sfx.build(); toast('🔧 Bangunan diperbaiki'); addXp(XP.repair); }
   if (b.dataset.pick) selectSeed(b.dataset.pick);
   if (b.dataset.sell) sell(b.dataset.sell, b.dataset.n);
   updateHud(); buildHotbar(); renderPanel(); save();
@@ -170,7 +190,7 @@ export function updateHint(building) {
   const hint = $('hint');
   if (building && !ui.panel) {
     hint.style.display = 'block';
-    hint.textContent = '[E] ' + { shop: 'Buka Toko Benih', stall: 'Buka Lapak Jual', workshop: 'Buka Bengkel', smelter: 'Buka Peleburan' }[building.id];
+    hint.textContent = '[E] ' + (isBroken(building.id) ? '🏚️ Perbaiki ' : 'Buka ') + BUILDING_NAMES[building.id] + (damageFrac(building.id) > 0 && !isBroken(building.id) ? ' (rusak ' + Math.round(damageFrac(building.id) * 100) + '%)' : '');
   } else hint.style.display = 'none';
 }
 
