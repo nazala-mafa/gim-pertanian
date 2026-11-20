@@ -38,6 +38,17 @@ function makeWorkshop() {
   box(0.9, 0.6, 0.6, 0x8a6038, 1.9, 0.3, 0.9, g);              // meja kerja
   return g;
 }
+function makeSmelter() {
+  const g = new THREE.Group();
+  box(2.8, 1.6, 2.2, 0x8c8a86, 0, 0.8, 0, g);                       // badan batu
+  box(0.9, 1.0, 0.08, 0x1b1a1a, 0, 0.5, 1.12, g);                   // mulut tungku
+  box(0.6, 0.35, 0.06, 0xff7a1a, 0, 0.3, 1.16, g).material = new THREE.MeshLambertMaterial({ color: 0xff7a1a, emissive: 0xff5a00, emissiveIntensity: 0.8 });
+  box(0.7, 2.4, 0.7, 0x5e5c59, 0.9, 1.6, -0.4, g);                  // cerobong
+  box(0.85, 0.2, 0.85, 0x4a4947, 0.9, 2.85, -0.4, g);
+  box(1.1, 0.35, 0.06, 0xfff2c4, -0.8, 1.35, 1.15, g);              // papan
+  box(0.7, 0.4, 0.5, 0x3a3a3e, -2.0, 0.2, 0.9, g);                  // tumpukan arang
+  return g;
+}
 function addBuilding(id, group, x, z, r) {
   group.position.set(x, 0, z); scene.add(group);
   buildings.push({ id, x, z, r });
@@ -46,6 +57,7 @@ function addBuilding(id, group, x, z, r) {
 addBuilding('shop',  makeShop(),  -5, -9.5, 1.9);
 addBuilding('stall', makeStall(),  5, -9.5, 1.8);
 addBuilding('workshop', makeWorkshop(), 0, -12.5, 1.7);
+addBuilding('smelter', makeSmelter(), -16, -5.5, 1.6);   // di dekat area tambang
 
 export function nearestBuilding(pos, extra = 2.6) {
   let near = null;

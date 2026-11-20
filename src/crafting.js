@@ -1,4 +1,4 @@
-// Pengolahan: ubah bahan jadi furnitur (Bengkel)
+// Pengolahan: ubah bahan jadi furnitur (Bengkel) atau batang/permata poles (Peleburan)
 import { RECIPES } from './config.js';
 import { state } from './state.js';
 

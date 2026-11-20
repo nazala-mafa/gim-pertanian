@@ -4,11 +4,11 @@ import { renderer, camera, scene } from './engine.js';
 import { W, H, REACH, TOOLS, CROPS } from './config.js';
 import { state } from './state.js';
 import { player } from './player.js';
-import { buildings, nearestBuilding, tx, tz, trees, rocks } from './world/index.js';
+import { buildings, nearestBuilding, tx, tz, trees, rocks, ores } from './world/index.js';
 import { cycleSeed } from './inventory.js';
 import { sfx } from './audio.js';
 import { toast, buildHotbar, openPanel, closePanel, ui } from './ui.js';
-import { useTool, chopTree, smashRock } from './actions.js';
+import { useTool, chopTree, smashRock, mineOre } from './actions.js';
 import { fishClick } from './fishing.js';
 import { flags } from './state.js';
 
@@ -25,7 +25,7 @@ const hit = new THREE.Vector3();
 let hoverTile = null;
 let holding = false, lastKey = '';   // klik-tahan: aksi otomatis tiap tile baru yang dilewati kursor
 
-const panelFor = b => b.id;   // id bangunan = id panel: shop | stall | workshop
+const panelFor = b => b.id;   // id bangunan = id panel: shop | stall | workshop | smelter
 
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
@@ -68,6 +68,12 @@ renderer.domElement.addEventListener('pointerdown', e => {
     if (best >= 0) smashRock(best); else toast('Klik batu untuk menghancurkan');
     return;
   }
+  if (TOOLS[state.tool].id === 'pick') {
+    let best = -1, bd = 1.4;
+    ores.forEach((o, k) => { const d = o.group.visible ? Math.hypot(hit.x - o.x, hit.z - o.z) : 9; if (d < bd) { bd = d; best = k; } });
+    if (best >= 0) mineOre(best); else toast('Klik bijih di area tambang');
+    return;
+  }
   if (TOOLS[state.tool].id === 'axe') {
     let best = -1, bd = 1.6;
     trees.forEach((t, k) => { const d = t.group.visible ? Math.hypot(hit.x - t.x, hit.z - t.z) : 9; if (d < bd) { bd = d; best = k; } });
@@ -84,7 +90,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
 export function updateInput() {
   ray.setFromCamera(mouse, camera);
   hoverTile = null; cursor.visible = false;
-  if (ui.panel || ['rod', 'axe', 'hammer'].includes(TOOLS[state.tool].id) || !ray.ray.intersectPlane(plane, hit)) return;
+  if (ui.panel || ['rod', 'axe', 'hammer', 'pick'].includes(TOOLS[state.tool].id) || !ray.ray.intersectPlane(plane, hit)) return;
   const i = Math.round(hit.x + (W - 1) / 2), j = Math.round(hit.z + (H - 1) / 2);
   if (i < 0 || i >= W || j < 0 || j >= H) return;
   hoverTile = { i, j };

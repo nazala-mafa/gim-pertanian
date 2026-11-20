@@ -1,9 +1,9 @@
 // Aksi alat di tile ladang: cangkul, siram, tanam, panen
 import * as THREE from 'three';
-import { REACH, TOOLS, CROPS, XP } from './config.js';
+import { REACH, TOOLS, CROPS, XP, ORES } from './config.js';
 import { state, save } from './state.js';
 import { player } from './player.js';
-import { tx, tz, refreshTile, trees, rocks, setTreeFelled, setRockBroken, shakeTree } from './world/index.js';
+import { tx, tz, refreshTile, trees, rocks, ores, setOreMined, setTreeFelled, setRockBroken, shakeTree } from './world/index.js';
 import { takeSeed } from './inventory.js';
 import { sfx } from './audio.js';
 import { addXp } from './progress.js';
@@ -63,5 +63,19 @@ export function smashRock(idx) {
   const n = 1 + Math.floor(Math.random() * 2);
   state.crops.stone += n; state.broken[idx] = state.day;
   setRockBroken(r, true); sfx.crumble(); popText(wp, '+' + n + ' 🪨', '#fff'); addXp(XP.smash, wp);
+  save();
+}
+
+/** Tambang bijih dengan Beliung: butuh level tertentu, pukul beberapa kali; terisi lagi beberapa hari kemudian. */
+export function mineOre(idx) {
+  const o = ores[idx], d = ORES[o.type];
+  if (Math.hypot(player.position.x - o.x, player.position.z - o.z) > REACH) { toast('Terlalu jauh!'); return sfx.no(); }
+  if (state.level < d.level) { toast(`🔒 ${d.icon} ${d.name} butuh Level ${d.level}`); return sfx.no(); }
+  const wp = new THREE.Vector3(o.x, 1, o.z);
+  shakeTree(o); sfx.smash();
+  if (--o.hp > 0) return popText(wp, '⚒️');
+  const n = 1 + (Math.random() < 0.3 ? 1 : 0);
+  state.crops[o.type] += n; state.mined[idx] = state.day;
+  setOreMined(o, true); sfx.crumble(); popText(wp, '+' + n + ' ' + d.icon, '#fff'); addXp(XP.mine[o.type], wp);
   save();
 }

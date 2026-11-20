@@ -8,7 +8,7 @@ export const questFor = L => {                                    // target akti
   const goal = Math.round((100 + 120 * (L - 1) * (1 + L * 0.15)) / 10) * 10;
   return { goal, coins: Math.round(goal * 0.2), xp: 30 + 20 * L };
 };
-export const XP = { till: 1, water: 1, plant: 2, chop: 8, smash: 8, fish: 8, koi: 40, harvest: { wheat: 5, carrot: 10, tomato: 15, pumpkin: 25, corn: 35, strawberry: 45, eggplant: 60, watermelon: 90 }, sellPer: 0.1 };
+export const XP = { till: 1, water: 1, plant: 2, chop: 8, smash: 8, mine: { coal: 10, copper: 20, iron: 35, gold: 70, gem: 150 }, fish: 8, koi: 40, harvest: { wheat: 5, carrot: 10, tomato: 15, pumpkin: 25, corn: 35, strawberry: 45, eggplant: 60, watermelon: 90 }, sellPer: 0.1 };
 export const SAVE_KEY = 'kebun-kecil-save-v1';
 
 export const CROPS = {
@@ -31,6 +31,15 @@ export const WOOD = { wood: { name: 'Kayu', icon: '🪵', price: 25 } };
 export const CHOP_HITS = 3, REGROW_DAYS = 3;   // pukulan per pohon, hari sampai tumbuh lagi
 export const STONE = { stone: { name: 'Batu', icon: '🪨', price: 40 } };
 export const SMASH_HITS = 4, ROCK_REGROW_DAYS = 4;   // pukulan per batu, hari sampai muncul lagi
+// Tambang: bijih ditambang dengan Beliung di area tambang (barat); makin langka makin keras & mahal
+export const ORES = {
+  coal:   { name: 'Batu Bara',  icon: '⚫', price: 60,  hits: 3, level: 1, color: 0x2b2b30, w: 40 },
+  copper: { name: 'Tembaga',    icon: '🟠', price: 120, hits: 4, level: 2, color: 0xd9803c, w: 28 },
+  iron:   { name: 'Besi',       icon: '⛓️', price: 220, hits: 5, level: 3, color: 0xc9ced6, w: 18 },
+  gold:   { name: 'Emas',       icon: '🥇', price: 480, hits: 6, level: 5, color: 0xffcf33, w: 9 },
+  gem:    { name: 'Permata',    icon: '💎', price: 1000, hits: 8, level: 7, color: 0x4de1ff, w: 4 },
+};
+export const ORE_REGROW_DAYS = 3;   // hari sampai tambang terisi lagi
 // Furnitur dibuat di Bengkel dari bahan (kunci cost = id item di state.crops)
 export const FURNITURE = {
   chair:  { name: 'Kursi',     icon: '🪑', price: 110, cost: { wood: 3 } },
@@ -38,8 +47,15 @@ export const FURNITURE = {
   shelf:  { name: 'Rak Buku',  icon: '📚', price: 330, cost: { wood: 7, stone: 1 } },
   closet: { name: 'Lemari',    icon: '🗄️', price: 560, cost: { wood: 10, stone: 2 } },
 };
-export const RECIPES = { ...FURNITURE };
-export const ITEMS = { ...CROPS, ...FISH, ...WOOD, ...STONE, ...FURNITURE };   // semua yang bisa dijual
+// Peleburan (dekat tambang): olah bijih mentah jadi batang/permata poles bernilai tinggi (cost = id item di state.crops)
+export const SMELTED = {
+  barCopper: { name: 'Batang Tembaga', icon: '🟧', price: 380,  xp: 15, cost: { copper: 2, coal: 1 } },
+  barIron:   { name: 'Batang Besi',    icon: '⬜', price: 680,  xp: 25, cost: { iron: 2, coal: 1 } },
+  barGold:   { name: 'Emas Batangan',  icon: '🟨', price: 1500, xp: 50, cost: { gold: 2, coal: 2 } },
+  gemCut:    { name: 'Permata Poles',  icon: '🔷', price: 2700, xp: 100, cost: { gem: 1, coal: 2 } },
+};
+export const RECIPES = { ...FURNITURE, ...SMELTED };
+export const ITEMS = { ...CROPS, ...FISH, ...WOOD, ...STONE, ...ORES, ...FURNITURE, ...SMELTED };   // semua yang bisa dijual
 export const TOOLS = [
   { id: 'hoe',     name: 'Cangkul', icon: '⛏️' },
   { id: 'water',   name: 'Siram',   icon: '💧' },
@@ -48,4 +64,5 @@ export const TOOLS = [
   { id: 'rod',     name: 'Pancing', icon: '🎣' },
   { id: 'axe',     name: 'Kapak',   icon: '🪓' },
   { id: 'hammer',  name: 'Palu',    icon: '🔨' },
+  { id: 'pick',    name: 'Beliung', icon: '⚒️' },   // menambang bijih di area tambang
 ];

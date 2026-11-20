@@ -1,9 +1,9 @@
 // Titik masuk: siklus hari, loop utama, dan perakitan modul
 import { renderer, scene, camera, CAM_OFFSET } from './engine.js';
-import { DAY_LEN, REGROW_DAYS, ROCK_REGROW_DAYS } from './config.js';
+import { DAY_LEN, REGROW_DAYS, ROCK_REGROW_DAYS, ORE_REGROW_DAYS } from './config.js';
 import { state, flags, save } from './state.js';
 import { player, updatePlayer } from './player.js';
-import { trees, rocks, setTreeFelled, setRockBroken, refreshAll, growCrops, updateWorld, nearestBuilding } from './world/index.js';
+import { trees, rocks, ores, setTreeFelled, setRockBroken, setOreMined, refreshAll, growCrops, updateWorld, nearestBuilding } from './world/index.js';
 import { updateWeather } from './weather.js';
 import { updateFishing } from './fishing.js';
 import { keys, updateInput } from './input.js';
@@ -18,6 +18,7 @@ function newDay() {
   for (const row of state.tiles) for (const t of row) t.wet = state.rain && t.soil;
   for (const k in state.felled) if (state.day - state.felled[k] >= REGROW_DAYS) { delete state.felled[k]; setTreeFelled(trees[k], false); }
   for (const k in state.broken) if (state.day - state.broken[k] >= ROCK_REGROW_DAYS) { delete state.broken[k]; setRockBroken(rocks[k], false); }
+  for (const k in state.mined) if (state.day - state.mined[k] >= ORE_REGROW_DAYS) { delete state.mined[k]; setOreMined(ores[k], false); }
   refreshAll(); updateHud(); save();
   toast(state.rain ? '🌧️ Hujan! Semua tanah tersiram otomatis' : 'Hari ' + state.day + ' dimulai');
   if (ui.panel) renderPanel();
@@ -66,6 +67,7 @@ function loop() {
 
 for (const k in state.felled) if (trees[k]) setTreeFelled(trees[k], true);
 for (const k in state.broken) if (rocks[k]) setRockBroken(rocks[k], true);
+for (const k in state.mined) if (ores[k]) setOreMined(ores[k], true);
 buildHotbar(); updateHud();
 camera.position.copy(player.position).add(CAM_OFFSET);
 if (state.day === 1 && state.money === 50) toast('Selamat datang! Pilih 1 (Cangkul), klik tanah di ladang');

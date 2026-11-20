@@ -24,12 +24,13 @@ src/
     buildings.js  toko benih & lapak jual
   player.js     model & gerak pemain, tabrakan
   input.js      keyboard, mouse, klik-tahan, kursor tile
-  crafting.js   pengolahan bahan → furnitur (Bengkel)
+  crafting.js   pengolahan bahan → furnitur (Bengkel) & batang (Peleburan)
   inventory.js  stok & pilihan benih (terpisah dari alat)
   actions.js    aksi alat: cangkul, siram, tanam, panen
   fishing.js    mekanik memancing
   (kapak)       menebang pohon di actions.js (chopTree), pohon di world/scenery.js
   (palu)        menghancurkan batu: smashRock di actions.js, batu di world/scenery.js
+  (beliung)     menambang bijih: mineOre di actions.js, area tambang di world/mine.js
   weather.js    langit, cahaya, hujan
   ui.js         HUD, hotbar, toast, panel toko/lapak
   audio.js      efek suara
