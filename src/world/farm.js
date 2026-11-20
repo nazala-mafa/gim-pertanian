@@ -46,6 +46,39 @@ function buildCrop(type) {
     }
     const root = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 6), mat(CROPS.carrot.color));
     root.position.y = 0.05; root.rotation.x = Math.PI; g.add(root);
+  } else if (type === 'tomato') {
+    box(0.05, 0.5, 0.05, 0x3fa142, 0, 0.25, 0, g);
+    for (const [x, y, z] of [[.15, .2, .05], [-.12, .32, .1], [.05, .4, -.15], [-.1, .15, -.12]]) {
+      const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mat(CROPS.tomato.color));
+      f.position.set(x, y, z); g.add(f);
+    }
+    box(0.35, 0.03, 0.12, 0x3fa142, 0, 0.5, 0, g);
+  } else if (type === 'corn') {
+    box(0.06, 0.9, 0.06, 0x7ab648, 0, 0.45, 0, g);
+    for (const s of [1, -1]) { const l = box(0.4, 0.02, 0.08, 0x3fa142, s * .2, 0.55, 0, g); l.rotation.z = s * .5; }
+    const cob = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.28, 8), mat(CROPS.corn.color));
+    cob.position.set(0.1, 0.5, 0); g.add(cob);
+  } else if (type === 'strawberry') {
+    for (let k = 0; k < 5; k++) {
+      const a = k / 5 * Math.PI * 2;
+      const l = box(0.2, 0.03, 0.14, 0x3fa142, Math.cos(a) * .13, 0.15, Math.sin(a) * .13, g); l.rotation.y = -a;
+    }
+    for (const [x, z] of [[.16, .1], [-.14, .12], [0, -.2]]) {
+      const f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.14, 6), mat(CROPS.strawberry.color));
+      f.position.set(x, 0.1, z); f.rotation.x = Math.PI; g.add(f);
+    }
+  } else if (type === 'eggplant') {
+    box(0.05, 0.4, 0.05, 0x4a7a2a, 0, 0.2, 0, g);
+    for (const [x, z] of [[.14, 0], [-.14, .05]]) {
+      const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), mat(CROPS.eggplant.color));
+      f.scale.y = 1.9; f.position.set(x, 0.28, z); g.add(f);
+      box(0.07, 0.05, 0.07, 0x3fa142, x, 0.5, z, g);
+    }
+  } else if (type === 'watermelon') {
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), mat(CROPS.watermelon.color));
+    body.scale.set(1.15, 0.85, 0.9); body.position.y = 0.27; body.castShadow = true; g.add(body);
+    for (const z of [-.15, 0, .15]) box(0.7, 0.02, 0.05, 0x1c5a26, 0, 0.5, z, g);
+    const leaf = box(0.3, 0.02, 0.2, 0x3fa142, 0.3, 0.12, 0.25, g); leaf.rotation.y = .6;
   } else {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), mat(CROPS.pumpkin.color));
     body.scale.y = 0.75; body.position.y = 0.24; body.castShadow = true; g.add(body);

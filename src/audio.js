@@ -3,6 +3,7 @@ import { flags } from './state.js';
 
 let actx;
 function beep(freq = 440, dur = 0.08, type = 'square', vol = 0.05, slide = 0) {
+  if (flags.muted) return;
   try {
     actx = actx || new AudioContext();
     const o = actx.createOscillator(), g = actx.createGain();

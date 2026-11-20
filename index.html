@@ -9,17 +9,18 @@
 <body>
 <div id="hud-top">
   <div class="chip" id="money">🪙 0</div>
+  <div class="chip" id="level"><span id="lvTxt">⭐ Lv 1</span><div class="xpbar"><i id="xpFill"></i></div></div>
   <div class="chip" id="day">Hari 1</div>
   <div class="chip" id="clock">06:00</div>
   <div class="chip" id="weather">☀️</div>
 </div>
-<div id="help">
-  <b>WASD / Panah</b> jalan<br>
-  <b>1–7</b> pilih alat · <b>Klik / tahan &amp; geser</b> untuk pakai<br>
-  <b>E</b> buka toko / lapak saat dekat<br>
-  Cangkul tanah → tanam → siram → panen → jual!<br>
-  🎣 Pancing (7): lempar ke sungai, klik saat ikan menyambar<br>
-  Target: kumpulkan <b>🪙 5000</b>
+<div id="menu">
+  <button id="menuBtn" aria-expanded="false">☰ Menu</button>
+  <div id="menuList">
+    <button data-menu="inventory"><span>🎒</span> Inventori <kbd>I</kbd></button>
+    <button data-menu="progress"><span>🎯</span> Progres <kbd>P</kbd></button>
+    <button data-menu="settings"><span>⚙️</span> Pengaturan</button>
+  </div>
 </div>
 <div id="hint"></div>
 <div id="toast"></div>

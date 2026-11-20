@@ -1,11 +1,12 @@
 // Mekanik memancing: joran, pelampung, benang, dan alur lempar → gigitan → tangkap
 import * as THREE from 'three';
 import { scene, mat } from './engine.js';
-import { TOOLS, FISH } from './config.js';
+import { TOOLS, FISH, XP } from './config.js';
 import { state, save } from './state.js';
 import { player, pose } from './player.js';
 import { isWater } from './world/index.js';
 import { sfx } from './audio.js';
+import { addXp } from './progress.js';
 import { toast, popText, ui, renderPanel } from './ui.js';
 
 const rod = new THREE.Group();
@@ -53,6 +54,7 @@ function catchFish() {
   const f = FISH[pick];
   state.crops[pick]++; sfx.harvest();
   popText(bobber.position.clone().setY(0.8), '+1 ' + f.icon, '#fff');
+  addXp(pick === 'koi' ? XP.koi : XP.fish, bobber.position.clone().setY(1.2));
   toast(`Dapat ${f.name}! ${f.icon}` + (pick === 'koi' ? ' Langka!' : ''));
   stopFishing(); save(); if (ui.panel) renderPanel();
 }

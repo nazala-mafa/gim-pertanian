@@ -24,6 +24,7 @@ src/
     buildings.js  toko benih & lapak jual
   player.js     model & gerak pemain, tabrakan
   input.js      keyboard, mouse, klik-tahan, kursor tile
+  inventory.js  stok & pilihan benih (terpisah dari alat)
   actions.js    aksi alat: cangkul, siram, tanam, panen
   fishing.js    mekanik memancing
   weather.js    langit, cahaya, hujan

@@ -1,10 +1,11 @@
 // Input: keyboard, mouse (klik & klik-tahan), kursor tile
 import * as THREE from 'three';
 import { renderer, camera, scene } from './engine.js';
-import { W, H, REACH, TOOLS } from './config.js';
+import { W, H, REACH, TOOLS, CROPS } from './config.js';
 import { state } from './state.js';
 import { player } from './player.js';
 import { buildings, nearestBuilding, tx, tz } from './world/index.js';
+import { cycleSeed } from './inventory.js';
 import { sfx } from './audio.js';
 import { toast, buildHotbar, openPanel, closePanel, ui } from './ui.js';
 import { useTool } from './actions.js';
@@ -24,13 +25,16 @@ const hit = new THREE.Vector3();
 let hoverTile = null;
 let holding = false, lastKey = '';   // klik-tahan: aksi otomatis tiap tile baru yang dilewati kursor
 
-const panelFor = b => (b.id === 'shop' ? 'shop' : 'stall');
+const panelFor = b => b.id;   // id bangunan = id panel: shop | stall
 
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   keys[k] = true;
   if (k >= '1' && k <= String(TOOLS.length)) { state.tool = +k - 1; buildHotbar(); }
   if (k === 'escape') closePanel();
+  if (k === 'q' && !ui.panel) { cycleSeed(); buildHotbar(); toast('Benih: ' + CROPS[state.seed].name); }
+  if (k === 'i') { if (ui.panel === 'inventory') closePanel(); else if (!ui.panel) openPanel('inventory'); }
+  if (k === 'p') { if (ui.panel === 'progress') closePanel(); else if (!ui.panel) openPanel('progress'); }
   if (k === 'e') {
     const near = nearestBuilding(player.position);
     if (ui.panel) closePanel();
@@ -68,7 +72,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
 export function updateInput() {
   ray.setFromCamera(mouse, camera);
   hoverTile = null; cursor.visible = false;
-  if (ui.panel || TOOLS[state.tool].id === 'rod' || !ray.ray.intersectPlane(plane, hit)) return;
+  if (ui.panel || ['rod'].includes(TOOLS[state.tool].id) || !ray.ray.intersectPlane(plane, hit)) return;
   const i = Math.round(hit.x + (W - 1) / 2), j = Math.round(hit.z + (H - 1) / 2);
   if (i < 0 || i >= W || j < 0 || j >= H) return;
   hoverTile = { i, j };
