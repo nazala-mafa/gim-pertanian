@@ -1,0 +1,32 @@
+# Kebun Kecil
+
+Game simulasi pertanian, mancing, dan jualan — top-down, dibuat dengan Three.js.
+
+```bash
+make run            # http://localhost:8000 (ganti: make run PORT=3000)
+```
+
+## Struktur
+
+```
+index.html      markup HUD + import map
+style.css       gaya HUD, hotbar, panel
+src/
+  main.js       titik masuk: siklus hari + loop utama
+  config.js     konstanta & data (tanaman, ikan, alat)
+  state.js      state game, simpan/muat (localStorage)
+  engine.js     renderer, scene, kamera, lampu, helper mesh
+  world/
+    index.js      gabungan + update per frame
+    scenery.js    tanah dasar, pagar, pohon, batu, bunga, jalan
+    river.js      sungai, riak, jembatan
+    farm.js       tile ladang, model tanaman, pertumbuhan
+    buildings.js  toko benih & lapak jual
+  player.js     model & gerak pemain, tabrakan
+  input.js      keyboard, mouse, klik-tahan, kursor tile
+  actions.js    aksi alat: cangkul, siram, tanam, panen
+  fishing.js    mekanik memancing
+  weather.js    langit, cahaya, hujan
+  ui.js         HUD, hotbar, toast, panel toko/lapak
+  audio.js      efek suara
+```

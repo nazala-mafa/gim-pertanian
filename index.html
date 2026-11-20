@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebun Kecil — Simulasi Tani & Jualan</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="hud-top">
+  <div class="chip" id="money">🪙 0</div>
+  <div class="chip" id="day">Hari 1</div>
+  <div class="chip" id="clock">06:00</div>
+  <div class="chip" id="weather">☀️</div>
+</div>
+<div id="help">
+  <b>WASD / Panah</b> jalan<br>
+  <b>1–7</b> pilih alat · <b>Klik / tahan &amp; geser</b> untuk pakai<br>
+  <b>E</b> buka toko / lapak saat dekat<br>
+  Cangkul tanah → tanam → siram → panen → jual!<br>
+  🎣 Pancing (7): lempar ke sungai, klik saat ikan menyambar<br>
+  Target: kumpulkan <b>🪙 5000</b>
+</div>
+<div id="hint"></div>
+<div id="toast"></div>
+<div id="hotbar"></div>
+<div id="panel"><div class="box" id="panelBox"></div></div>
+<div id="fade"></div>
+
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js" } }
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
