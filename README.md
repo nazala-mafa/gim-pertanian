@@ -27,6 +27,8 @@ src/
   inventory.js  stok & pilihan benih (terpisah dari alat)
   actions.js    aksi alat: cangkul, siram, tanam, panen
   fishing.js    mekanik memancing
+  (kapak)       menebang pohon di actions.js (chopTree), pohon di world/scenery.js
+  (palu)        menghancurkan batu: smashRock di actions.js, batu di world/scenery.js
   weather.js    langit, cahaya, hujan
   ui.js         HUD, hotbar, toast, panel toko/lapak
   audio.js      efek suara

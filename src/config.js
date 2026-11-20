@@ -8,7 +8,7 @@ export const questFor = L => {                                    // target akti
   const goal = Math.round((100 + 120 * (L - 1) * (1 + L * 0.15)) / 10) * 10;
   return { goal, coins: Math.round(goal * 0.2), xp: 30 + 20 * L };
 };
-export const XP = { till: 1, water: 1, plant: 2, fish: 8, koi: 40, harvest: { wheat: 5, carrot: 10, tomato: 15, pumpkin: 25, corn: 35, strawberry: 45, eggplant: 60, watermelon: 90 }, sellPer: 0.1 };
+export const XP = { till: 1, water: 1, plant: 2, chop: 8, smash: 8, fish: 8, koi: 40, harvest: { wheat: 5, carrot: 10, tomato: 15, pumpkin: 25, corn: 35, strawberry: 45, eggplant: 60, watermelon: 90 }, sellPer: 0.1 };
 export const SAVE_KEY = 'kebun-kecil-save-v1';
 
 export const CROPS = {
@@ -27,11 +27,17 @@ export const FISH = {
   lele: { name: 'Lele',      icon: '🐡', price: 90,  w: 20 },
   koi:  { name: 'Koi Langka', icon: '🎏', price: 240, w: 6 },
 };
-export const ITEMS = { ...CROPS, ...FISH };   // semua yang bisa dijual
+export const WOOD = { wood: { name: 'Kayu', icon: '🪵', price: 25 } };
+export const CHOP_HITS = 3, REGROW_DAYS = 3;   // pukulan per pohon, hari sampai tumbuh lagi
+export const STONE = { stone: { name: 'Batu', icon: '🪨', price: 40 } };
+export const SMASH_HITS = 4, ROCK_REGROW_DAYS = 4;   // pukulan per batu, hari sampai muncul lagi
+export const ITEMS = { ...CROPS, ...FISH, ...WOOD, ...STONE };   // semua yang bisa dijual
 export const TOOLS = [
   { id: 'hoe',     name: 'Cangkul', icon: '⛏️' },
   { id: 'water',   name: 'Siram',   icon: '💧' },
   { id: 'plant',   name: 'Tanam',   icon: '🌱' },   // menabur benih terpilih dari inventori
   { id: 'hand',    name: 'Panen',   icon: '🧺' },
   { id: 'rod',     name: 'Pancing', icon: '🎣' },
+  { id: 'axe',     name: 'Kapak',   icon: '🪓' },
+  { id: 'hammer',  name: 'Palu',    icon: '🔨' },
 ];

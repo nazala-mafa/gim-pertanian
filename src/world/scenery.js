@@ -1,7 +1,7 @@
 // Pemandangan: tanah dasar, pagar, pohon, batu, bunga, jalan setapak
 import * as THREE from 'three';
 import { scene, mat, box } from '../engine.js';
-import { W, H } from '../config.js';
+import { W, H, CHOP_HITS, SMASH_HITS } from '../config.js';
 import { riverC, RIVER_HW } from './river.js';
 
 // ───────────────────────── Dunia ─────────────────────────
@@ -44,6 +44,8 @@ scene.add(ground);
 
 // pohon & batu
 export const solids = [];   // lingkaran tabrakan {x,z,r}
+export const rocks = [];    // {x,z,group,solid,r0,hp}
+export const trees = [];    // {x,z,group,solid,r0,hp}
 function tree(x, z, s = 1) {
   const g = new THREE.Group();
   box(0.4 * s, 1.2 * s, 0.4 * s, 0x7a5030, 0, 0.6 * s, 0, g);
@@ -52,12 +54,16 @@ function tree(x, z, s = 1) {
   const l2 = new THREE.Mesh(new THREE.ConeGeometry(0.9 * s, 1.5 * s, 7), mat(0x39a553));
   l2.position.y = 3 * s; l2.castShadow = true; g.add(l2);
   g.position.set(x, 0, z); scene.add(g);
-  solids.push({ x, z, r: 0.7 * s });
+  const solid = { x, z, r: 0.7 * s };
+  solids.push(solid);
+  trees.push({ x, z, group: g, solid, r0: solid.r, hp: CHOP_HITS });
 }
 function rock(x, z, s = 1) {
   const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5 * s), mat(0x9a9a9a));
   m.position.set(x, 0.3 * s, z); m.scale.y = 0.7; m.castShadow = true; scene.add(m);
-  solids.push({ x, z, r: 0.5 * s });
+  const solid = { x, z, r: 0.5 * s };
+  solids.push(solid);
+  rocks.push({ x, z, group: m, solid, r0: solid.r, hp: SMASH_HITS });
 }
 [[-11, -6, 1.1], [-13, 0, 1.3], [-10, 6, 1], [-6, -14, 1.2], [3, -15, 1], [6, -14, 1.2], [18, -4, 1.2], [19, 5, 1.3],
  [-16, -10, 1.4], [16, -9, 1.2], [-15, 10, 1.1], [15, 11, 1.3], [0, 14, 1.2], [-8, 13, 1], [8, 14, 1.1]].forEach(a => tree(...a));
@@ -80,4 +86,26 @@ function rock(x, z, s = 1) {
 {
   const path = new THREE.Mesh(new THREE.PlaneGeometry(3, 14), mat(0xc9a56b));
   path.rotation.x = -Math.PI / 2; path.position.set(0, 0.015, 8.5 - 1); path.receiveShadow = true; scene.add(path);
+}
+
+/** Tampilkan/sembunyikan pohon (ditebang = hilang & tidak menghalangi). */
+export function setTreeFelled(t, felled) {
+  t.group.visible = !felled;
+  t.solid.r = felled ? 0 : t.r0;
+  if (!felled) t.hp = CHOP_HITS;
+}
+/** Goyang pohon sesaat saat dipukul. */
+export function shakeTree(t) {
+  let n = 0;
+  const id = setInterval(() => {
+    t.group.rotation.z = n++ % 2 ? 0.07 : -0.07;
+    if (n > 5) { clearInterval(id); t.group.rotation.z = 0; }
+  }, 45);
+}
+
+/** Tampilkan/sembunyikan batu (hancur = hilang & tidak menghalangi). */
+export function setRockBroken(r, broken) {
+  r.group.visible = !broken;
+  r.solid.r = broken ? 0 : r.r0;
+  if (!broken) r.hp = SMASH_HITS;
 }

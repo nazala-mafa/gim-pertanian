@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { REACH, TOOLS, CROPS, XP } from './config.js';
 import { state, save } from './state.js';
 import { player } from './player.js';
-import { tx, tz, refreshTile } from './world/index.js';
+import { tx, tz, refreshTile, trees, rocks, setTreeFelled, setRockBroken, shakeTree } from './world/index.js';
 import { takeSeed } from './inventory.js';
 import { sfx } from './audio.js';
 import { addXp } from './progress.js';
@@ -38,4 +38,30 @@ export function useTool(i, j) {
     popText(wp, '+1 ' + c.icon, '#fff'); addXp(XP.harvest[type], wp);
   }
   refreshTile(i, j); save();
+}
+
+/** Tebang pohon: pukul beberapa kali, jatuh jadi kayu; tumbuh lagi beberapa hari kemudian. */
+export function chopTree(idx) {
+  const t = trees[idx];
+  if (Math.hypot(player.position.x - t.x, player.position.z - t.z) > REACH) { toast('Terlalu jauh!'); return sfx.no(); }
+  const wp = new THREE.Vector3(t.x, 2, t.z);
+  shakeTree(t); sfx.chop();
+  if (--t.hp > 0) return popText(wp, '🪓');
+  const n = 2 + Math.floor(Math.random() * 2);
+  state.crops.wood += n; state.felled[idx] = state.day;
+  setTreeFelled(t, true); sfx.fell(); popText(wp, '+' + n + ' 🪵', '#fff'); addXp(XP.chop, wp);
+  save();
+}
+
+/** Hancurkan batu: pukul beberapa kali, pecah jadi batu; muncul lagi beberapa hari kemudian. */
+export function smashRock(idx) {
+  const r = rocks[idx];
+  if (Math.hypot(player.position.x - r.x, player.position.z - r.z) > REACH) { toast('Terlalu jauh!'); return sfx.no(); }
+  const wp = new THREE.Vector3(r.x, 1, r.z);
+  shakeTree(r); sfx.smash();
+  if (--r.hp > 0) return popText(wp, '🔨');
+  const n = 1 + Math.floor(Math.random() * 2);
+  state.crops.stone += n; state.broken[idx] = state.day;
+  setRockBroken(r, true); sfx.crumble(); popText(wp, '+' + n + ' 🪨', '#fff'); addXp(XP.smash, wp);
+  save();
 }

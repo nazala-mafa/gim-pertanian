@@ -4,11 +4,11 @@ import { renderer, camera, scene } from './engine.js';
 import { W, H, REACH, TOOLS, CROPS } from './config.js';
 import { state } from './state.js';
 import { player } from './player.js';
-import { buildings, nearestBuilding, tx, tz } from './world/index.js';
+import { buildings, nearestBuilding, tx, tz, trees, rocks } from './world/index.js';
 import { cycleSeed } from './inventory.js';
 import { sfx } from './audio.js';
 import { toast, buildHotbar, openPanel, closePanel, ui } from './ui.js';
-import { useTool } from './actions.js';
+import { useTool, chopTree, smashRock } from './actions.js';
 import { fishClick } from './fishing.js';
 import { flags } from './state.js';
 
@@ -62,6 +62,18 @@ renderer.domElement.addEventListener('pointerdown', e => {
     }
   }
   if (TOOLS[state.tool].id === 'rod') return fishClick(hit);
+  if (TOOLS[state.tool].id === 'hammer') {
+    let best = -1, bd = 1.4;
+    rocks.forEach((r, k) => { const d = r.group.visible ? Math.hypot(hit.x - r.x, hit.z - r.z) : 9; if (d < bd) { bd = d; best = k; } });
+    if (best >= 0) smashRock(best); else toast('Klik batu untuk menghancurkan');
+    return;
+  }
+  if (TOOLS[state.tool].id === 'axe') {
+    let best = -1, bd = 1.6;
+    trees.forEach((t, k) => { const d = t.group.visible ? Math.hypot(hit.x - t.x, hit.z - t.z) : 9; if (d < bd) { bd = d; best = k; } });
+    if (best >= 0) chopTree(best); else toast('Klik pohon untuk menebang');
+    return;
+  }
   if (hoverTile) {
     holding = true; lastKey = hoverTile.i + ',' + hoverTile.j;
     useTool(hoverTile.i, hoverTile.j);
@@ -72,7 +84,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
 export function updateInput() {
   ray.setFromCamera(mouse, camera);
   hoverTile = null; cursor.visible = false;
-  if (ui.panel || ['rod'].includes(TOOLS[state.tool].id) || !ray.ray.intersectPlane(plane, hit)) return;
+  if (ui.panel || ['rod', 'axe', 'hammer'].includes(TOOLS[state.tool].id) || !ray.ray.intersectPlane(plane, hit)) return;
   const i = Math.round(hit.x + (W - 1) / 2), j = Math.round(hit.z + (H - 1) / 2);
   if (i < 0 || i >= W || j < 0 || j >= H) return;
   hoverTile = { i, j };

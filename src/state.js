@@ -7,8 +7,10 @@ export const state = {
   quest: { earned: 0, done: 0 },   // progres target aktif & jumlah target selesai
   seed: 'wheat',   // benih terpilih untuk alat Tanam
   seeds: { wheat: 5 },
-  crops: { wheat: 0, carrot: 0, tomato: 0, pumpkin: 0, corn: 0, strawberry: 0, eggplant: 0, watermelon: 0, nila: 0, mas: 0, lele: 0, koi: 0 },
-  mult:  { wheat: 1, carrot: 1, tomato: 1, pumpkin: 1, corn: 1, strawberry: 1, eggplant: 1, watermelon: 1, nila: 1, mas: 1, lele: 1, koi: 1 },
+  crops: { wheat: 0, carrot: 0, tomato: 0, pumpkin: 0, corn: 0, strawberry: 0, eggplant: 0, watermelon: 0, nila: 0, mas: 0, lele: 0, koi: 0, wood: 0, stone: 0 },
+  mult:  { wheat: 1, carrot: 1, tomato: 1, pumpkin: 1, corn: 1, strawberry: 1, eggplant: 1, watermelon: 1, nila: 1, mas: 1, lele: 1, koi: 1, wood: 1, stone: 1 },
+  broken: {},  // broken[indeksBatu] = hari saat dihancurkan
+  felled: {},  // felled[indeksPohon] = hari saat ditebang
   tiles: [],   // tiles[j][i] = {soil, wet, crop:{type,prog}|null}
   tool: 0,
 };
@@ -25,8 +27,8 @@ export const flags = {
 };
 
 export function save() {
-  const { money, day, t, rain, level, xp, quest, seed, seeds, crops, mult, tiles } = state;
-  localStorage.setItem(SAVE_KEY, JSON.stringify({ money, day, t, rain, level, xp, quest, seed, seeds, crops, mult, tiles }));
+  const { money, day, t, rain, level, xp, quest, seed, seeds, crops, mult, tiles, felled, broken } = state;
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ money, day, t, rain, level, xp, quest, seed, seeds, crops, mult, tiles, felled, broken }));
 }
 
 function load() {
@@ -37,5 +39,6 @@ function load() {
   for (const k in ITEMS) { state.crops[k] ??= 0; state.mult[k] ??= 1; }   // save lama belum punya ikan/kayu
   state.seeds ??= {}; state.seed ??= 'wheat';
   state.level ??= 1; state.xp ??= 0; state.quest ??= { earned: 0, done: 0 };
+  state.felled ??= {}; state.broken ??= {};
 }
 load();
