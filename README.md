@@ -4,7 +4,11 @@ Game simulasi pertanian, mancing, dan jualan — top-down, dibuat dengan Three.j
 
 ```bash
 make run            # http://localhost:8000 (ganti: make run PORT=3000)
+make build          # hasilkan dist/ — folder static siap deploy
+make preview        # build lalu sajikan dist/ di http://localhost:8000
 ```
+
+Deploy: unggah isi `dist/` ke hosting static mana pun (GitHub Pages, Netlify, Vercel, Cloudflare Pages).
 
 ## Struktur
 
